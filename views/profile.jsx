@@ -59,7 +59,6 @@ const ProfilePage = ({
   isIframe = false,
   initialUser = null,
   initialLinks = null,
-  initialFetchedAt = 0,
 } = {}) => {
   const normalizedHandle =
     typeof handle === 'string' ? handle.trim().toLowerCase() : undefined;
@@ -77,14 +76,12 @@ const ProfilePage = ({
     isFetching: isUserFetching,
   } = useUser(normalizedHandle, {
     initialData: initialUser ?? undefined,
-    initialDataUpdatedAt: initialUser ? initialFetchedAt : undefined,
   });
 
   const { data: userLinks, isFetching: isLinksFetching } = useLinks(
     fetchedUser?.id,
     {
       initialData: initialLinks ?? undefined,
-      initialDataUpdatedAt: initialLinks ? initialFetchedAt : undefined,
     }
   );
 

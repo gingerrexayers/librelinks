@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { loadPublicProfile } from '@/lib/public-profile';
 import { siteConfig } from '@/config/site';
 import Profile from '@/views/profile';
@@ -38,15 +39,34 @@ export async function ProfilePage({ handle }) {
   if (!profile?.id) notFound();
   const user = JSON.parse(JSON.stringify(profile));
   const links = user.links || [];
-  // Server render timestamp seeds React Query freshness for the cached response.
-  // eslint-disable-next-line react-hooks/purity
-  const fetchedAt = Date.now();
   return (
-    <Profile
-      handle={handle}
-      initialUser={user}
-      initialLinks={links}
-      initialFetchedAt={fetchedAt}
-    />
+    <>
+      <Profile handle={handle} initialUser={user} initialLinks={links} />
+      <Script id="meta-pixel" strategy="afterInteractive">
+        {`
+          !function(f,b,e,v,n,t,s)
+          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window, document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '2168851430386130');
+          fbq('track', 'PageView');
+        `}
+      </Script>
+      <noscript>
+        {/* Meta's tracking beacon must remain a plain image. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          height="1"
+          width="1"
+          style={{ display: 'none' }}
+          src="https://www.facebook.com/tr?id=2168851430386130&ev=PageView&noscript=1"
+          alt=""
+        />
+      </noscript>
+    </>
   );
 }

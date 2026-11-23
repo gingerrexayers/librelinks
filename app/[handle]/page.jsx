@@ -1,11 +1,13 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ProfilePage, profileMetadata } from '@/lib/profile-page';
+import { siteConfig } from '@/config/site';
 
-export const revalidate = 60;
+// Only cache the configured public profile; unknown handles must not create ISR entries.
+export const revalidate = 3600;
+export const dynamicParams = false;
 
-// Generate profiles on demand, then cache their HTML and RSC responses.
 export function generateStaticParams() {
-  return [];
+  return [{ handle: siteConfig.rootHandle }];
 }
 
 export async function generateMetadata({ params }) {
