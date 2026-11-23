@@ -105,8 +105,31 @@ const ProfilePage = ({
     }
   );
 
-  const handleRegisterClick = async (id) => {
-    await mutation.mutateAsync(id);
+  const handleRegisterClick = (id) => {
+    const link = userLinks?.find((item) => item.id === id);
+    if (
+      !link ||
+      link.archived ||
+      isIframe ||
+      new URLSearchParams(window.location.search).has('isIframe')
+    ) {
+      return;
+    }
+
+    // Send independently of our analytics request, without delaying navigation.
+    try {
+      if (typeof window.fbq === 'function') {
+        window.fbq('trackCustom', 'LinkClick', {
+          link_id: link.id,
+          link_title: link.title,
+          link_url: link.url,
+          link_type: link.isSocial ? 'social' : 'button',
+        });
+      }
+    } catch {
+      // A blocked or unavailable pixel must not interrupt link clicks.
+    }
+    mutation.mutate(id);
   };
 
   useEffect(() => {
@@ -374,7 +397,7 @@ const ProfilePage = ({
               })}
           </div>
           {userLinks
-            ?.filter((link) => !link.isSocial)
+            ?.filter((link) => !link.isSocial && !link.archived)
             .map(({ id, ...link }) => (
               <LinkCard
                 buttonStyle={buttonStyle}
