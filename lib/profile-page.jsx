@@ -13,7 +13,11 @@ export async function profileMetadata(handle) {
     handle === siteConfig.rootHandle
       ? siteConfig.url
       : `${siteConfig.url}/${handle}`;
-  const image = user.image || siteConfig.ogImage;
+  // Social crawlers need a public image URL; uploaded data URLs are not fetchable.
+  const image =
+    user.image?.startsWith('https://') || user.image?.startsWith('http://')
+      ? user.image
+      : siteConfig.ogImage;
   return {
     title: { absolute: title },
     description,

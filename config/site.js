@@ -1,14 +1,13 @@
 export const siteConfig = {
   showName: true,
-  name: 'Librelinks.',
+  name: 'Nothing Less Than Angels',
   rootHandle: 'nothinglessthanangels',
-  url: 'https://links.urdadx.com',
-  ogImage: 'https://links.urdadx.com/og.png',
+  url: 'https://nothinglessthanangels.band',
+  ogImage: 'https://nothinglessthanangels.band/logomark.png',
   twitterHandle: '@urdadx',
-  title: 'Librelinks | A free & opensource link in bio tool',
+  title: 'Nothing Less Than Angels',
   ghost: `bg-transparent p-2 flex space-x-2 items-center hover:bg-slate-100 rounded-xl`,
-  description:
-    'Librelinks is an opensource link in bio tool that helps you easily manage your links, transforming your online presence.',
+  description: 'Seattle transgender emo.',
   mainNav: [],
   links: {
     twitter: 'https://twitter.com/NerdyProgramme2',
