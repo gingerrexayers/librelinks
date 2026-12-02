@@ -292,21 +292,8 @@ const ProfilePage = ({
       <ProfileDocumentHead themePrimary={theme.primary} />
       <section
         style={{ background: theme.primary }}
-        className="min-h-screen min-h-[100dvh] w-full max-w-full overflow-x-clip font-sans"
+        className="flex min-h-screen min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip font-sans"
       >
-        {displayUser?.image && (
-          <div
-            className="flex w-full justify-center overflow-hidden border-b-2"
-            style={{ borderColor: theme.neutral }}
-          >
-            <img
-              src={displayUser?.image}
-              referrerPolicy="no-referrer"
-              alt="header"
-              className="block h-auto w-auto max-w-full"
-            />
-          </div>
-        )}
         <div className="flex items-center w-full mt-4 flex-col mx-auto max-w-3xl justify-center px-5 sm:px-10 lg:px-8 lg:mt-16">
           {(isLinksFetching || isUserFetching) && (
             <div className="absolute -top-5 left-2">
@@ -430,7 +417,23 @@ const ProfilePage = ({
             </div>
           )}
         </div>
-        <div className="my-10 lg:my-24" />
+        {displayUser?.image && (
+          <footer className="mt-auto w-full pt-10 lg:pt-16">
+            <div
+              className="w-full overflow-hidden border-t-2"
+              style={{ borderColor: theme.neutral }}
+            >
+              <img
+                src={displayUser.image}
+                referrerPolicy="no-referrer"
+                alt="Nothing Less Than Angels band photo"
+                loading="lazy"
+                decoding="async"
+                className="block h-auto w-full"
+              />
+            </div>
+          </footer>
+        )}
       </section>
     </>
   );
