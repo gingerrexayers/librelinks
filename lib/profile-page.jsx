@@ -13,11 +13,6 @@ export async function profileMetadata(handle) {
     handle === siteConfig.rootHandle
       ? siteConfig.url
       : `${siteConfig.url}/${handle}`;
-  // Social crawlers need a public image URL; uploaded data URLs are not fetchable.
-  const image =
-    user.image?.startsWith('https://') || user.image?.startsWith('http://')
-      ? user.image
-      : siteConfig.ogImage;
   return {
     title: { absolute: title },
     description,
@@ -27,13 +22,11 @@ export async function profileMetadata(handle) {
       title,
       description,
       url,
-      images: [{ url: image, alt: title }],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: 'summary',
       title,
       description,
-      images: [image],
     },
   };
 }

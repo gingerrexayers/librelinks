@@ -29,15 +29,13 @@ export const metadata = {
     siteName: 'Nothing Less Than Angels',
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [{ url: siteConfig.ogImage, alt: siteConfig.description }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     site: siteConfig.twitterHandle,
     creator: siteConfig.twitterHandle,
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [siteConfig.ogImage],
   },
 };
 
