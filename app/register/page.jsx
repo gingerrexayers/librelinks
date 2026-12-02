@@ -1,12 +1,4 @@
-import Register from '@/views/register';
-import { Suspense } from 'react';
-
-export const metadata = { title: 'Register' };
-
+import { redirect } from 'next/navigation';
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <Register />
-    </Suspense>
-  );
+  redirect('/login');
 }

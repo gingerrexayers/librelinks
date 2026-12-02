@@ -1,5 +1,6 @@
 import serverAuth from '@/lib/serverAuth';
 import { db } from '@/lib/db';
+import { getBlockDefinition } from '@/lib/blocks';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET' && req.method !== 'PUT') {
@@ -9,15 +10,33 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'POST') {
       const { currentUser } = await serverAuth(req, res);
-      const { title, url, order, isSocial } = req.body;
+      const { title, url, order, isSocial, blockType } = req.body;
+      const definition = getBlockDefinition(blockType);
+      if (blockType && !definition)
+        return res.status(400).json({ error: 'Unknown block type.' });
+      if (
+        definition &&
+        (await db.link.findFirst({
+          where: { userId: currentUser.id, blockType },
+        }))
+      )
+        return res
+          .status(409)
+          .json({ error: 'This block is already on your page.' });
+      const last = await db.link.findFirst({
+        where: { userId: currentUser.id },
+        orderBy: { order: 'desc' },
+      });
 
       const link = await db.link.create({
         data: {
-          title,
-          url,
-          order,
+          title: definition?.title || title,
+          url: definition ? '' : url,
+          order: definition ? (last?.order ?? -1) + 1 : order,
+          blockType: definition ? blockType : null,
+          blockConfig: definition ? { version: definition.version } : undefined,
           userId: currentUser.id,
-          isSocial,
+          isSocial: definition ? false : isSocial,
         },
       });
 

@@ -14,7 +14,8 @@ const useLinks = (userId, { initialData, initialDataUpdatedAt } = {}) => {
     enabled: !!userId,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: initialData ? false : true,
+    // Refresh cached HTML on arrival so newly published blocks are visible.
+    refetchOnMount: 'always',
     initialData,
     initialDataUpdatedAt,
     onError: () => {

@@ -43,6 +43,8 @@ async function deleteUserData(userId) {
     where: { userId },
   });
 
+  await db.show.deleteMany({});
+
   await db.user.delete({
     where: { id: userId },
   });
@@ -54,9 +56,23 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { currentUser } = await serverAuth(req, res);
+    const { currentUser, role } = await serverAuth(req, res);
+    if (
+      (req.method === 'DELETE' ||
+        (req.body?.handle && req.body?.handle !== currentUser.handle)) &&
+      role !== 'owner'
+    )
+      return res.status(403).json({ error: 'Owner access required.' });
+    if (
+      req.method === 'PATCH' &&
+      req.body?.handle &&
+      req.body?.handle !== currentUser.handle
+    )
+      return res
+        .status(400)
+        .json({ error: 'The site handle is fixed for this dedicated site.' });
 
-    const { username, bio, image, handle } = req.body;
+    const { username, bio, image, handle } = req.body || {};
     const normalizedHandle = normalizeHandle(handle);
 
     if (req.method === 'PATCH') {

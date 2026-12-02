@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
+  Calendar,
+  Users,
   Wand,
   Link2,
   BarChart,
@@ -17,6 +19,7 @@ import ShareButton from '@/components/utils/share-button';
 import SiteHeader from './main-nav';
 import ShareModal from '@/components/shared/modals/share-modal';
 import React from 'react';
+import useCurrentUser from '@/hooks/useCurrentUser';
 
 const items = [
   {
@@ -25,6 +28,16 @@ const items = [
     icon: Link2,
   },
 
+  {
+    title: 'Shows',
+    href: '/admin/shows',
+    icon: Calendar,
+  },
+  {
+    title: 'Team',
+    href: '/admin/team',
+    icon: Users,
+  },
   {
     title: 'Customize',
     href: '/admin/customize',
@@ -47,6 +60,10 @@ const Navbar = ({ showName = false, isHomePage = true }) => {
   const { data: session, isPending } = useSession();
   const isAuthenticated = Boolean(session?.user);
   const pathname = usePathname();
+  const { data: currentUser } = useCurrentUser();
+  const visibleItems = items.filter(
+    (item) => item.title !== 'Team' || currentUser?.role === 'owner'
+  );
   const showShareActions = !isPending && (isAuthenticated || !isHomePage);
 
   const isActiveRoute = (href) => pathname === href;
@@ -59,7 +76,7 @@ const Navbar = ({ showName = false, isHomePage = true }) => {
             <Wand color="black" size={30} />
             <div className="hidden sm:flex sm:items-center sm:space-x-6">
               {!showName ? (
-                items.map((item) => (
+                visibleItems.map((item) => (
                   <nav key={item.title} className="rounded-xl">
                     <Link href={item.href}>
                       <div
@@ -83,29 +100,31 @@ const Navbar = ({ showName = false, isHomePage = true }) => {
 
           <div className="flex items-center">
             <div className="flex items-center gap-2">
-             <Dialog.Root>
-                  <Dialog.Trigger asChild>
-                    <ShareButton />
-                  </Dialog.Trigger>
-                  <ShareModal />
-                </Dialog.Root>
+              <Dialog.Root>
+                <Dialog.Trigger asChild>
+                  <ShareButton />
+                </Dialog.Trigger>
+                <ShareModal />
+              </Dialog.Root>
               <Link
                 href="https://github.com/urdadx/librelinks"
                 target="_blank"
                 className="flex bg-white items-center gap-2 border-2 border-slate-300 text-black rounded-lg py-2 px-2 lg:px-4 hover:bg-gray-100 hover:border-slate-300"
               >
                 <GithubIcon size={17} />
-                <h3 className="text-sm lg:flex md:hidden hidden">Star on Github</h3>
+                <h3 className="text-sm lg:flex md:hidden hidden">
+                  Star on Github
+                </h3>
               </Link>
-               
+
               {isAuthenticated && <UserAccountNavDesktop />}
             </div>
           </div>
         </div>
         {!isPending && (isAuthenticated || !isHomePage) ? (
-          <div className="flex items-center justify-center border border-t-gray-200 lg:hidden md:hidden">
-            <div className="flex items-center space-x-6 p-1">
-              {items?.map((item) => (
+          <div className="flex overflow-x-auto border border-t-gray-200 sm:hidden">
+            <div className="flex items-center gap-1 p-1">
+              {visibleItems.map((item) => (
                 <React.Fragment key={item.title}>
                   <nav key={item.title} className="rounded-xl">
                     <Link href={item.href}>

@@ -13,6 +13,8 @@ const ADMIN_PATHS = [
   '/admin/customize',
   '/admin/analytics',
   '/admin/settings',
+  '/admin/shows',
+  '/admin/team',
 ];
 
 const Layout = ({ children }) => {
@@ -51,9 +53,9 @@ const Layout = ({ children }) => {
 
   return (
     <>
-      <section className="fixed overflow-hidden">
+      <section className="fixed inset-0 overflow-hidden">
         <Navbar showName={false} isHomePage={false} />
-        <main className="bg-[#F9FAFB] flex flex-row h-screen z-0 ">
+        <main className="bg-[#F9FAFB] flex flex-row h-[calc(100dvh-130px)] sm:h-[calc(100dvh-64px)] z-0 ">
           {children}
           {pathname !== '/admin/analytics' && (
             <div className="hidden lg:my-auto lg:block lg:basis-2/5 pl-4">

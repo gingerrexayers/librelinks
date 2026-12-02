@@ -1,3 +1,4 @@
+import serverAuth from '@/lib/serverAuth';
 import {
   buildVisitSeries,
   getAnalyticsRange,
@@ -11,6 +12,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const { currentUser } = await serverAuth(req);
     const { handle, filter } = req.query;
 
     if (!handle || typeof handle !== 'string') {
@@ -25,6 +27,8 @@ export default async function handler(req, res) {
     if (!user) {
       return res.status(200).json([]);
     }
+
+    if (user.id !== currentUser.id) return res.status(403).end();
 
     const range = getAnalyticsRange(filter);
     const startDate = new Date(

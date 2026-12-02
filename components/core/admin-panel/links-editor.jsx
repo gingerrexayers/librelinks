@@ -27,6 +27,8 @@ import axios from 'axios';
 import { signalIframe } from '@/utils/helpers';
 import toast from 'react-hot-toast';
 import LinkSkeleton from './link-skeleton';
+import ModuleCard from '@/components/blocks/module-card';
+import { BLOCK_TYPES } from '@/lib/blocks';
 
 const LinksEditor = () => {
   const { data: currentUser } = useCurrentUser();
@@ -51,7 +53,10 @@ const LinksEditor = () => {
       const activeIndex = userLinks.findIndex((link) => link.id === active.id);
       const overIndex = userLinks.findIndex((link) => link.id === over.id);
       const newLinks = arrayMove(userLinks, activeIndex, overIndex);
-      const previousLinks = queryClient.getQueryData(['links', currentUser?.id]);
+      const previousLinks = queryClient.getQueryData([
+        'links',
+        currentUser?.id,
+      ]);
 
       queryClient.setQueryData(['links', currentUser?.id], () => newLinks);
       try {
@@ -101,6 +106,33 @@ const LinksEditor = () => {
           <AddLinkModal />
         </Dialog.Root>
 
+        <div className="mt-3 flex flex-wrap gap-2">
+          {Object.entries(BLOCK_TYPES)
+            .filter(
+              ([type]) => !userLinks?.some((link) => link.blockType === type)
+            )
+            .map(([type, definition]) => (
+              <button
+                key={type}
+                className="min-h-[44px] rounded-xl border border-slate-300 px-4 text-sm"
+                onClick={async () => {
+                  try {
+                    await axios.post('/api/links', { blockType: type });
+                    await queryClient.invalidateQueries({
+                      queryKey: ['links', userId],
+                    });
+                    signalIframe();
+                  } catch (error) {
+                    toast.error(
+                      error.response?.data?.error || 'Unable to add block'
+                    );
+                  }
+                }}
+              >
+                + {definition.title} block
+              </button>
+            ))}
+        </div>
         <div className="my-10">
           {!isLoading
             ? userLinks?.map(({ id, ...userLink }) => (
@@ -116,7 +148,11 @@ const LinksEditor = () => {
                       items={userLinks && userLinks}
                       strategy={verticalListSortingStrategy}
                     >
-                      <Link key={id} id={id} {...userLink} />
+                      {userLink.blockType ? (
+                        <ModuleCard id={id} {...userLink} />
+                      ) : (
+                        <Link key={id} id={id} {...userLink} />
+                      )}
                     </SortableContext>
                   </motion.div>
                 </React.Fragment>
@@ -135,7 +171,7 @@ const LinksEditor = () => {
                 You don&apos;t have any links yet
               </h3>
               <p className="text-sm text-[#555] text-center px-3">
-                Please click on the button above to add your first link 
+                Please click on the button above to add your first link
               </p>
             </div>
           )}

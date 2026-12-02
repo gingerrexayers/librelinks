@@ -13,6 +13,7 @@ datasource db {
 
 model User {
   id                      String    @id @default(auto()) @map("_id") @db.ObjectId
+  siteRole                String?
   name                    String?
   handle                  String?   @unique
   bio                     String?
@@ -106,6 +107,8 @@ model Verification {
 
 model Link {
       id         String     @id @default(auto()) @map("_id") @db.ObjectId
+      blockType  String?
+      blockConfig Json?
       title      String
       url        String
       archived   Boolean    @default(false)
@@ -128,4 +131,29 @@ model LinkClick {
   link       Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   @@index([linkId, clickedAt])
+}
+
+// Shows belong to this dedicated site; account permissions are checked in serverAuth.
+model Show {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  date           String
+  timezone       String   @default("America/Los_Angeles")
+  city           String
+  venue          String
+  venueUrl       String?
+  bill           Json
+  doorsTime      String?
+  musicTime      String?
+  ageRestriction String?
+  price          String?
+  ticketStatus   String
+  ticketUrl      String?
+  eventStatus    String   @default("scheduled")
+  accessNotes    String[]
+  notes          String?
+  flyerUrl       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([date])
 }

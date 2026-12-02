@@ -1,3 +1,4 @@
+import serverAuth from '@/lib/serverAuth';
 import {
   buildTopLinks,
   getAnalyticsRange,
@@ -11,11 +12,14 @@ export default async function handler(req, res) {
   }
 
   try {
+    const { currentUser } = await serverAuth(req);
     const { userId, filter } = req.query;
 
     if (!userId || typeof userId !== 'string') {
       return res.status(404).end();
     }
+
+    if (userId !== currentUser.id) return res.status(403).end();
 
     const range = getAnalyticsRange(filter);
     const startDate = new Date(

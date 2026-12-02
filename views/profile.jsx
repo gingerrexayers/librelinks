@@ -15,6 +15,7 @@ import useLinks from '@/hooks/useLinks';
 import { SocialCards } from '@/components/core/user-profile/social-cards';
 import { Drawer } from 'vaul';
 import useMediaQuery from '@/hooks/use-media-query';
+import ProfileBlock from '@/components/blocks/profile-block';
 
 const LOCAL_LOCATION_FALLBACK = {
   countryCode: 'GH',
@@ -141,6 +142,7 @@ const ProfilePage = ({
         }));
       }
 
+      queryClient.invalidateQueries({ queryKey: ['shows'] });
       queryClient.invalidateQueries({ queryKey: ['links'] });
       queryClient.invalidateQueries({ queryKey: ['user', normalizedHandle] });
     };
@@ -301,7 +303,7 @@ const ProfilePage = ({
             />
           </div>
         )}
-        <div className="flex items-center w-full mt-4 flex-col mx-auto max-w-3xl justify-center px-14 sm:px-16 lg:px-8 lg:mt-16">
+        <div className="flex items-center w-full mt-4 flex-col mx-auto max-w-3xl justify-center px-5 sm:px-10 lg:px-8 lg:mt-16">
           {(isLinksFetching || isUserFetching) && (
             <div className="absolute -top-5 left-2">
               <Loader
@@ -398,16 +400,20 @@ const ProfilePage = ({
           </div>
           {userLinks
             ?.filter((link) => !link.isSocial && !link.archived)
-            .map(({ id, ...link }) => (
-              <LinkCard
-                buttonStyle={buttonStyle}
-                theme={theme}
-                id={id}
-                key={id}
-                {...link}
-                registerClicks={() => handleRegisterClick(id)}
-              />
-            ))}
+            .map(({ id, ...link }) =>
+              link.blockType ? (
+                <ProfileBlock key={id} block={{ id, ...link }} />
+              ) : (
+                <LinkCard
+                  buttonStyle={buttonStyle}
+                  theme={theme}
+                  id={id}
+                  key={id}
+                  {...link}
+                  registerClicks={() => handleRegisterClick(id)}
+                />
+              )
+            )}
 
           {userLinks?.length === 0 && (
             <div className="flex justify-center">

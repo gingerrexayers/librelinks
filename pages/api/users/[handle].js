@@ -25,6 +25,8 @@ const PUBLIC_PROFILE_SELECT = {
     },
     select: {
       id: true,
+      blockType: true,
+      blockConfig: true,
       title: true,
       url: true,
       archived: true,

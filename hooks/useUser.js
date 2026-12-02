@@ -18,7 +18,8 @@ const useUser = (handle, { initialData, initialDataUpdatedAt } = {}) => {
     },
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: initialData ? false : true,
+    // Refresh cached HTML on arrival so newly published blocks are visible.
+    refetchOnMount: 'always',
     initialData,
     initialDataUpdatedAt,
   });

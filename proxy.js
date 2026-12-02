@@ -36,10 +36,13 @@ export default async function proxy(req) {
     (cookieName) => req.cookies.get(cookieName)?.value
   );
 
-  if (!session && protectedPaths.includes(path)) {
+  if (
+    !session &&
+    (path === '/admin' ||
+      path.startsWith('/admin/') ||
+      protectedPaths.includes(path))
+  ) {
     return NextResponse.redirect(new URL('/login', req.url));
-  } else if (session && (path === '/login' || path === '/register')) {
-    return NextResponse.redirect(new URL('/admin', req.url));
   }
   return NextResponse.next();
 }
