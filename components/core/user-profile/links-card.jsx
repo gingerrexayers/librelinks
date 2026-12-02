@@ -8,7 +8,7 @@ const AngelWing = ({ mirrored }) => (
     className="h-auto w-full overflow-visible"
     style={{
       transform: mirrored ? 'scaleX(-1)' : undefined,
-      filter: 'drop-shadow(0 0 6px rgba(255, 213, 74, 0.75))',
+      filter: 'drop-shadow(0 0 6px var(--angel-accent, #ffd54a))',
     }}
   >
     <path
@@ -33,8 +33,11 @@ const LinkCard = (props) => {
       onClick={props.registerClicks}
       target="_blank"
       rel="noopener noreferrer"
-      className="angel-link-card relative block mb-10 w-full sm:w-64 md:w-72 lg:w-96 xl:w-3/4 2xl:w-3/5 max-w-3xl lg:mb-12 hover:scale-105 transition-all hover:z-10 focus-visible:z-10"
-      style={{ display: props.archived ? 'none' : 'block' }}
+      className="angel-link-card relative block mb-10 w-full max-w-3xl lg:mb-12 hover:scale-[1.02] transition-all hover:z-10 focus-visible:z-10"
+      style={{
+        display: props.archived ? 'none' : 'block',
+        '--angel-accent': props.theme.neutral,
+      }}
     >
       <span className="angel-halo" aria-hidden="true" />
       <span className="angel-wing angel-wing-left" aria-hidden="true">
@@ -61,7 +64,7 @@ const LinkCard = (props) => {
           </div>
           <h2
             style={{ color: props.theme.accent }}
-            className="text-[13px] flex justify-center items-center font-semibold w-full text-gray-700 -ml-10 lg:text-lg"
+            className="text-[13px] flex justify-center items-center font-bold font-sans uppercase tracking-tight w-full -ml-10 lg:text-lg"
           >
             {props.title}
           </h2>

@@ -36,9 +36,9 @@ export function ShowRow({ show, past = false }) {
         ? 'Canceled'
         : 'Postponed'
       : {
-          tickets: 'Tickets ↗',
+          tickets: 'Tickets ↗︎',
           'door-only': 'Door only',
-          'dm-for-address': 'DM for address ↗',
+          'dm-for-address': 'DM for address ↗︎',
           'sold-out': 'Sold out',
           free: 'Free',
         }[show.ticketStatus];
@@ -194,7 +194,7 @@ export function ShowRow({ show, past = false }) {
                     href={show.venueUrl}
                     className="inline-flex min-h-[44px] items-center underline"
                   >
-                    Venue / directions ↗
+                    Venue / directions ↗︎
                   </External>
                 )}
               {show.ticketStatus === 'dm-for-address' && (

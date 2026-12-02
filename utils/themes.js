@@ -67,7 +67,7 @@ export const themes = [
   },
   {
     name: 'Coffee',
-    palette: ['#20161F', '#1D141C', '#756E63', '#DB924B'],
+    palette: ['#000000', '#000000', '#FFF5EA', '#FBC18B'],
   },
   {
     name: 'Forest',
@@ -86,3 +86,11 @@ export const themes = [
     palette: ['#FFFFFF', '#161618', '#161618', '#4B8E88'],
   },
 ];
+
+// Resolve the saved Coffee preset by name so existing selections receive the
+// updated tour palette without requiring the owner to reselect the theme.
+export function resolveThemePalette(theme) {
+  return theme?.name === 'Coffee'
+    ? themes.find((preset) => preset.name === 'Coffee')
+    : theme;
+}

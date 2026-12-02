@@ -16,6 +16,7 @@ import { SocialCards } from '@/components/core/user-profile/social-cards';
 import { Drawer } from 'vaul';
 import useMediaQuery from '@/hooks/use-media-query';
 import ProfileBlock from '@/components/blocks/profile-block';
+import { resolveThemePalette } from '@/utils/themes';
 
 const LOCAL_LOCATION_FALLBACK = {
   countryCode: 'GH',
@@ -51,7 +52,7 @@ function getColorScheme(hex) {
 }
 
 function getThemePrimary(themePalette) {
-  const primary = themePalette?.palette?.[0];
+  const primary = resolveThemePalette(themePalette)?.palette?.[0];
   return isHexColor(primary) ? primary.trim() : '';
 }
 
@@ -221,7 +222,9 @@ const ProfilePage = ({
     };
   }, [sourceBio]);
 
-  const pageBackground = getThemePrimary(fetchedUser?.themePalette);
+  const pageBackground = getThemePrimary(
+    previewUserOverride?.themePalette || fetchedUser?.themePalette
+  );
 
   useEffect(() => {
     if (!pageBackground) {
@@ -276,11 +279,13 @@ const ProfilePage = ({
     : fetchedUser;
 
   const buttonStyle = displayUser?.buttonStyle;
+  const palette = resolveThemePalette(displayUser?.themePalette);
+  const isCoffee = palette?.name === 'Coffee';
   const theme = {
-    primary: pageBackground || displayUser?.themePalette?.palette?.[0],
-    secondary: displayUser?.themePalette?.palette?.[1],
-    accent: displayUser?.themePalette?.palette?.[2],
-    neutral: displayUser?.themePalette?.palette?.[3],
+    primary: pageBackground || palette?.palette?.[0],
+    secondary: palette?.palette?.[1],
+    accent: palette?.palette?.[2],
+    neutral: palette?.palette?.[3],
   };
 
   return (
@@ -288,7 +293,7 @@ const ProfilePage = ({
       <ProfileDocumentHead themePrimary={theme.primary} />
       <section
         style={{ background: theme.primary }}
-        className="min-h-screen min-h-[100dvh] w-full max-w-full"
+        className="min-h-screen min-h-[100dvh] w-full max-w-full overflow-x-clip font-sans"
       >
         {displayUser?.image && (
           <div
@@ -315,7 +320,7 @@ const ProfilePage = ({
             </div>
           )}
           <Logotype
-            style={{ color: theme.accent }}
+            style={{ color: isCoffee ? theme.neutral : theme.accent }}
             className="h-16 lg:h-20 w-auto mt-4 mb-2"
           />
           {displayUser?.bio && (
@@ -323,7 +328,7 @@ const ProfilePage = ({
               <p
                 ref={bioRef}
                 style={{ color: theme.accent }}
-                className="w-[270px] truncate text-center text-sm mt-1 lg:text-xl lg:w-[600px]"
+                className="max-w-full w-[320px] truncate text-center font-mono text-xs uppercase tracking-wider mt-3 mb-3 lg:w-[600px]"
               >
                 {displayUser?.bio}
               </p>

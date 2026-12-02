@@ -10,7 +10,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         coert: ['Coertschriftromaans', 'cursive'],
       },
     },

@@ -1,138 +1,28 @@
-/* eslint-disable @next/next/no-img-element */
-import { useEffect, useState, useMemo } from 'react';
-import LinkCard from '@/components/core/user-profile/links-card';
-import Loader from '@/components/utils/loading-spinner';
-import NotFound from '@/components/utils/not-found';
-import Logotype from '@/components/utils/logotype';
-import useLinks from '@/hooks/useLinks';
-import { SocialCards } from '@/components/core/user-profile/social-cards';
+'use client';
 import useCurrentUser from '@/hooks/useCurrentUser';
+import ProfilePage from '@/views/profile';
 import { X } from 'lucide-react';
 
-const PreviewMobile = ({ close }) => {
-  const [, setIsDataLoaded] = useState(false);
-
-  const { data: currentUser, isLoading: isUserLoading } = useCurrentUser();
-
-  const { data: userLinks } = useLinks(currentUser?.id);
-
-  const theme = useMemo(
-    () => ({
-      primary: currentUser?.themePalette?.palette?.[0],
-      secondary: currentUser?.themePalette?.palette?.[1],
-      accent: currentUser?.themePalette?.palette?.[2],
-      neutral: currentUser?.themePalette?.palette?.[3],
-    }),
-    [currentUser?.themePalette?.palette]
-  );
-
-  const socialLinks = useMemo(
-    () => userLinks?.filter((link) => link.isSocial && !link.archived),
-    [userLinks]
-  );
-
-  const nonSocialLinks = useMemo(
-    () => userLinks?.filter((link) => !link.isSocial),
-    [userLinks]
-  );
-
-  useEffect(() => {
-    if (currentUser && userLinks) {
-      setIsDataLoaded(true);
-    }
-  }, [currentUser, userLinks]);
-
-  if (isUserLoading) {
-    return (
-      <Loader
-        message={'Loading...'}
-        bgColor="black"
-        textColor="black"
-        fullPage
-      />
-    );
-  }
-
-  if (!currentUser?.id) {
-    return <NotFound />;
-  }
-
+// Use the live renderer so blocks, typography and mobile spacing match the site.
+export default function PreviewMobile({ close }) {
+  const { data: currentUser } = useCurrentUser();
   return (
-    <>
-      <section
-        style={{ background: theme.primary }}
-        className="min-h-[100dvh] w-full max-w-full no-scrollbar overflow-x-hidden overflow-y-auto"
+    <div className="h-full w-full overflow-y-auto overflow-x-clip">
+      {currentUser && (
+        <ProfilePage
+          handle={currentUser.handle}
+          isIframe
+          initialUser={currentUser}
+        />
+      )}
+      <button
+        type="button"
+        aria-label="Close preview"
+        onClick={close}
+        className="fixed bottom-4 left-1/2 z-50 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-black bg-[#FBC18B] text-black shadow-lg"
       >
-        {currentUser?.image && (
-          <div
-            className="flex w-full justify-center overflow-hidden border-b-2"
-            style={{ borderColor: theme.neutral }}
-          >
-            <img
-              src={currentUser?.image}
-              referrerPolicy="no-referrer"
-              alt="header"
-              className="block h-auto w-auto max-w-full"
-            />
-          </div>
-        )}
-        <div className="flex items-center w-full mt-10 flex-col mx-auto max-w-3xl justify-center px-14 sm:px-16 lg:px-8 lg:mt-16">
-          <Logotype
-            style={{ color: theme.accent }}
-            className="h-12 w-auto mt-4 mb-2"
-          />
-          {currentUser?.bio && (
-            <p
-              style={{ color: theme.accent }}
-              className="w-[150px] truncate text-center text-sm mt-1 mb-4 lg:text-xl lg:mb-4 lg:w-[500px]"
-            >
-              {currentUser?.bio}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-center gap-2 mb-8 lg:w-fit lg:gap-4">
-            {socialLinks?.map(({ title, url }) => (
-              <SocialCards
-                key={title}
-                title={title}
-                url={url}
-                color={theme.accent}
-              />
-            ))}
-          </div>
-          {nonSocialLinks?.map(({ id, ...link }) => (
-            <LinkCard
-              buttonStyle={currentUser?.buttonStyle}
-              theme={theme}
-              id={id}
-              key={id}
-              {...link}
-            />
-          ))}
-
-          {nonSocialLinks?.length === 0 && socialLinks?.length === 0 && (
-            <div className="flex justify-center">
-              <h3
-                style={{ color: theme.neutral }}
-                className="pt-8 text-md text-white font-semibold lg:text-2xl"
-              >
-                Hello World 🚀
-              </h3>
-            </div>
-          )}
-        </div>
-        <div className="mt-10" />
-        <div className="rounded-full bottom-[1rem] absolute left-1/2 transform -translate-x-1/2 lg:hidden">
-          <button
-            onClick={close}
-            style={{ background: `${theme.neutral}` }}
-            className="flex justify-center items-center w-[45px] h-[45px] rounded-full bg-gray-500 text-black text-center font-bold text-lg shadow-lg hover:bg-slate-600"
-          >
-            <X color={theme.primary} size={30} />
-          </button>
-        </div>
-      </section>
-    </>
+        <X size={24} />
+      </button>
+    </div>
   );
-};
-
-export default PreviewMobile;
+}
