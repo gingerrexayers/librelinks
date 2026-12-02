@@ -251,9 +251,6 @@ export default function Shows({ past = false }) {
         >
           {past ? 'Past shows' : 'Upcoming shows'}
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[.2em] text-white/50">
-          Nothing Less Than Angels
-        </span>
       </div>
       {isLoading ? (
         <p className="py-4 text-sm text-white/60">Loading dates…</p>
