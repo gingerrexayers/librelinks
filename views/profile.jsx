@@ -318,75 +318,75 @@ const ProfilePage = ({
               />
             </div>
           )}
-          <Logotype
-            style={{ color: theme.accent }}
-            className="h-auto w-full max-w-[480px] mt-4 mb-2"
-          />
-          {displayUser?.bio && (
-            <>
+          <div className="relative mt-4 mb-3 w-full max-w-[480px]">
+            <Logotype
+              style={{ color: theme.accent }}
+              className="block h-auto w-full"
+            />
+            {displayUser?.bio && (
               <p
                 ref={bioRef}
                 style={{ color: theme.accent }}
-                className="max-w-full w-[320px] truncate text-center font-mono text-xs uppercase tracking-wider mt-3 mb-3 lg:w-[600px]"
+                className="absolute bottom-[12%] left-1/2 w-[72%] -translate-x-1/2 truncate text-center font-mono text-[clamp(9px,3vw,12px)] uppercase leading-tight tracking-wider"
               >
                 {displayUser?.bio}
               </p>
-
-              {isBioTruncated &&
-                (isMobile ? (
-                  <Drawer.Root
-                    open={isBioDrawerOpen}
-                    onOpenChange={setIsBioDrawerOpen}
-                    shouldScaleBackground
+            )}
+          </div>
+          {displayUser?.bio &&
+            isBioTruncated &&
+            (isMobile ? (
+              <Drawer.Root
+                open={isBioDrawerOpen}
+                onOpenChange={setIsBioDrawerOpen}
+                shouldScaleBackground
+              >
+                <Drawer.Trigger asChild>
+                  <button
+                    style={{ color: theme.accent }}
+                    className="mb-4 text-xs underline underline-offset-4 lg:text-sm"
+                    type="button"
                   >
-                    <Drawer.Trigger asChild>
-                      <button
-                        style={{ color: theme.accent }}
-                        className="mb-4 text-xs underline underline-offset-4 lg:text-sm"
-                        type="button"
-                      >
-                        View full bio
-                      </button>
-                    </Drawer.Trigger>
-                    <Drawer.Portal>
-                      <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-                      <Drawer.Content className="bg-white p-6 flex flex-col rounded-t-2xl h-[45%] mt-24 fixed bottom-0 left-0 right-0">
-                        <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-6" />
-                        <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                          Bio
-                        </h3>
-                        <p className="text-slate-700 whitespace-pre-wrap break-words overflow-y-auto">
-                          {displayUser?.bio}
-                        </p>
-                      </Drawer.Content>
-                    </Drawer.Portal>
-                  </Drawer.Root>
-                ) : (
-                  <Dialog.Root>
-                    <Dialog.Trigger asChild>
-                      <button
-                        style={{ color: theme.accent }}
-                        className="mb-4 text-xs underline underline-offset-4 lg:text-sm"
-                        type="button"
-                      >
-                        View full bio
-                      </button>
-                    </Dialog.Trigger>
-                    <Dialog.Portal>
-                      <Dialog.Overlay className="fixed inset-0 backdrop-blur-sm bg-gray-800 bg-opacity-50 sm:w-full" />
-                      <Dialog.Content className="contentShow fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 sm:p-8 lg:max-w-3xl w-[350px] sm:w-[500px] shadow-lg md:max-w-lg max-md:max-w-lg focus:outline-none">
-                        <Dialog.Title className="text-lg font-semibold text-slate-900 mb-3">
-                          Bio
-                        </Dialog.Title>
-                        <p className="text-slate-700 whitespace-pre-wrap break-words max-h-[300px] overflow-y-auto">
-                          {displayUser?.bio}
-                        </p>
-                      </Dialog.Content>
-                    </Dialog.Portal>
-                  </Dialog.Root>
-                ))}
-            </>
-          )}
+                    View full bio
+                  </button>
+                </Drawer.Trigger>
+                <Drawer.Portal>
+                  <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+                  <Drawer.Content className="bg-white p-6 flex flex-col rounded-t-2xl h-[45%] mt-24 fixed bottom-0 left-0 right-0">
+                    <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-6" />
+                    <h3 className="text-lg font-semibold text-slate-900 mb-3">
+                      Bio
+                    </h3>
+                    <p className="text-slate-700 whitespace-pre-wrap break-words overflow-y-auto">
+                      {displayUser?.bio}
+                    </p>
+                  </Drawer.Content>
+                </Drawer.Portal>
+              </Drawer.Root>
+            ) : (
+              <Dialog.Root>
+                <Dialog.Trigger asChild>
+                  <button
+                    style={{ color: theme.accent }}
+                    className="mb-4 text-xs underline underline-offset-4 lg:text-sm"
+                    type="button"
+                  >
+                    View full bio
+                  </button>
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 backdrop-blur-sm bg-gray-800 bg-opacity-50 sm:w-full" />
+                  <Dialog.Content className="contentShow fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 sm:p-8 lg:max-w-3xl w-[350px] sm:w-[500px] shadow-lg md:max-w-lg max-md:max-w-lg focus:outline-none">
+                    <Dialog.Title className="text-lg font-semibold text-slate-900 mb-3">
+                      Bio
+                    </Dialog.Title>
+                    <p className="text-slate-700 whitespace-pre-wrap break-words max-h-[300px] overflow-y-auto">
+                      {displayUser?.bio}
+                    </p>
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+            ))}
           <div className="flex flex-wrap justify-center gap-2 mb-8 lg:w-fit lg:gap-4">
             {userLinks
               ?.filter((link) => link.isSocial && !link.archived)
