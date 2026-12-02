@@ -320,7 +320,7 @@ const ProfilePage = ({
           )}
           <Logotype
             style={{ color: theme.accent }}
-            className="h-16 lg:h-20 w-auto mt-4 mb-2"
+            className="h-auto w-full max-w-[480px] mt-4 mb-2"
           />
           {displayUser?.bio && (
             <>
