@@ -280,7 +280,6 @@ const ProfilePage = ({
 
   const buttonStyle = displayUser?.buttonStyle;
   const palette = resolveThemePalette(displayUser?.themePalette);
-  const isCoffee = palette?.name === 'Coffee';
   const theme = {
     primary: pageBackground || palette?.palette?.[0],
     secondary: palette?.palette?.[1],
@@ -320,7 +319,7 @@ const ProfilePage = ({
             </div>
           )}
           <Logotype
-            style={{ color: isCoffee ? theme.neutral : theme.accent }}
+            style={{ color: theme.accent }}
             className="h-16 lg:h-20 w-auto mt-4 mb-2"
           />
           {displayUser?.bio && (
