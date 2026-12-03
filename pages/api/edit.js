@@ -43,6 +43,7 @@ async function deleteUserData(userId) {
     where: { userId },
   });
 
+  await db.showClick.deleteMany({});
   await db.show.deleteMany({});
 
   await db.user.delete({

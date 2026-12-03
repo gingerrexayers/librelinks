@@ -27,7 +27,7 @@ const blank = () => ({
   flyerUrl: '',
 });
 const inputClass =
-  'mt-1 w-full min-h-[48px] rounded-lg border border-slate-300 bg-white p-3 text-base text-slate-900 focus:border-orange-500 focus:outline-none';
+  'mt-1 w-full min-w-0 max-w-full min-h-[48px] rounded-lg border border-slate-300 bg-white p-3 text-base text-slate-900 focus:border-orange-500 focus:outline-none';
 
 async function readFlyer(file) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
@@ -114,21 +114,30 @@ export default function ShowsAdmin() {
     }
   };
   const field = (key, label, props = {}) => (
-    <label className="block text-sm font-medium" key={key}>
-      {label}
+    <div className="min-w-0" key={key}>
+      <label htmlFor={`show-${key}`} className="block text-sm font-medium">
+        {label}
+      </label>
       <input
         {...props}
-        className={inputClass}
+        id={`show-${key}`}
+        aria-describedby={key === 'date' ? 'show-date-hint' : undefined}
+        className={`${inputClass} ${key === 'date' ? 'show-date-input' : ''}`}
         value={draft[key] || ''}
         onChange={(event) => set(key, event.target.value)}
       />
-    </label>
+      {key === 'date' && (
+        <p id="show-date-hint" className="mt-1 text-xs text-slate-500">
+          Choose the show’s local date.
+        </p>
+      )}
+    </div>
   );
   return (
     <Layout>
       <div
         ref={editorRef}
-        className="w-full overflow-y-auto border-r px-4 pb-32 lg:basis-3/5"
+        className="w-full min-w-0 overflow-y-auto border-r px-4 pb-32 lg:basis-3/5"
       >
         <div className="mx-auto my-8 max-w-[690px]">
           <div className="mb-6 flex items-center justify-between gap-3">
@@ -152,7 +161,7 @@ export default function ShowsAdmin() {
           {draft && (
             <form
               onSubmit={save}
-              className="mb-8 space-y-5 rounded-2xl border bg-white p-4 sm:p-6"
+              className="mb-8 min-w-0 space-y-5 rounded-2xl border bg-white p-4 sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold">
@@ -166,9 +175,9 @@ export default function ShowsAdmin() {
                   Cancel
                 </button>
               </div>
-              <fieldset disabled={saving} className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {field('date', 'Date', { type: 'date', required: true })}
+              <fieldset disabled={saving} className="min-w-0 space-y-5">
+                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                  {field('date', 'Show date', { type: 'date', required: true })}
                   {field('timezone', 'Venue timezone', {
                     required: true,
                     placeholder: 'America/Los_Angeles',
@@ -197,7 +206,7 @@ export default function ShowsAdmin() {
                   maxLength: 160,
                   placeholder: 'Venue name, TBA, or Ask a Punk',
                 })}
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="text-sm font-medium">
                     Ticket / entry status
                     <select
@@ -261,7 +270,7 @@ export default function ShowsAdmin() {
                   maxLength: 200,
                   placeholder: '$12 advance / $15 door · NOTAFLOF',
                 })}
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                   {field('doorsTime', 'Doors (local time)', {
                     placeholder: '7:00 PM',
                     maxLength: 40,

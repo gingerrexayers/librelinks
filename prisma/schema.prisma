@@ -157,3 +157,16 @@ model Show {
 
   @@index([date])
 }
+
+// Destination snapshots preserve the breakdown when show links are edited.
+model ShowClick {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  showId    String   @db.ObjectId
+  action    String
+  label     String
+  url       String
+  clickedAt DateTime @default(now())
+
+  @@index([showId, clickedAt])
+  @@index([clickedAt])
+}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
+import { trackShowAction } from '@/lib/track-show-action';
 import { isPastShow, safeUrl, TOUR_ACCENT } from '@/lib/shows';
 
 function External({ href, children, contact = false, ...props }) {
@@ -19,7 +20,9 @@ function External({ href, children, contact = false, ...props }) {
   );
 }
 
-export function ShowRow({ show, past = false }) {
+export function ShowRow({ show, past = false, isPreview = false }) {
+  const track = (action, options = {}) =>
+    trackShowAction(show.id, action, { ...options, isPreview });
   const [open, setOpen] = useState(false);
   const date = new Date(`${show.date}T12:00:00Z`);
   const label = date.toLocaleDateString('en-US', {
@@ -76,6 +79,7 @@ export function ShowRow({ show, past = false }) {
                   {safeUrl(act.url) ? (
                     <External
                       href={act.url}
+                      onClick={() => track('band', { bandIndex: i })}
                       className="underline decoration-white/30 underline-offset-2"
                     >
                       {act.name}
@@ -105,6 +109,7 @@ export function ShowRow({ show, past = false }) {
           {clickable ? (
             <External
               href={show.ticketUrl}
+              onClick={() => track('ticket')}
               contact={show.ticketStatus === 'dm-for-address'}
               className="flex min-h-[44px] items-center justify-center px-3 text-xs font-bold uppercase text-black hover:brightness-110"
               style={{ background: TOUR_ACCENT }}
@@ -123,7 +128,10 @@ export function ShowRow({ show, past = false }) {
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              if (!open) track('details');
+              setOpen(!open);
+            }}
             className="min-h-[44px] text-xs underline underline-offset-4"
           >
             {open ? '− Close' : '+ Flyer / info'}
@@ -134,7 +142,11 @@ export function ShowRow({ show, past = false }) {
         {open && (
           <div className="mt-5 grid gap-5 rounded-sm border border-white/15 bg-white/[.04] p-4 sm:grid-cols-2">
             {safeUrl(show.flyerUrl, { image: true }) && (
-              <Dialog.Root>
+              <Dialog.Root
+                onOpenChange={(expanded) => {
+                  if (expanded) track('flyer');
+                }}
+              >
                 <Dialog.Trigger asChild>
                   <button
                     type="button"
@@ -192,6 +204,7 @@ export function ShowRow({ show, past = false }) {
                 safeUrl(show.venueUrl) && (
                   <External
                     href={show.venueUrl}
+                    onClick={() => track('venue')}
                     className="inline-flex min-h-[44px] items-center underline"
                   >
                     Venue / directions ↗︎
@@ -213,7 +226,7 @@ export function ShowRow({ show, past = false }) {
   );
 }
 
-export default function Shows({ past = false }) {
+export default function Shows({ past = false, isPreview = false }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000);
@@ -262,7 +275,14 @@ export default function Shows({ past = false }) {
           Couldn’t load dates. Try again.
         </button>
       ) : shows.length ? (
-        shows.map((show) => <ShowRow key={show.id} show={show} past={past} />)
+        shows.map((show) => (
+          <ShowRow
+            key={show.id}
+            show={show}
+            past={past}
+            isPreview={isPreview}
+          />
+        ))
       ) : (
         <p className="border-t border-white/25 py-6 text-sm text-white/65">
           {past ? 'No past shows yet.' : 'More shows soon. See you out there.'}

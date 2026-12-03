@@ -179,3 +179,128 @@ test('public listings hide a disabled module and do not embed uploaded flyers', 
     /^\/api\/shows\/0123456789abcdef01234567\/flyer\?v=\d+$/
   );
 });
+
+test('show click recording rejects cross-origin requests and uses saved destinations', async () => {
+  const { requireSameOrigin } = await import(
+    `data:text/javascript;base64,${Buffer.from(
+      await readFile(new URL('../lib/api-security.js', import.meta.url), 'utf8')
+    ).toString('base64')}`
+  );
+  const showsModule = `data:text/javascript;base64,${Buffer.from(
+    source
+  ).toString('base64')}`;
+  const { getShowLinkTarget } = await import(
+    `data:text/javascript;base64,${Buffer.from(
+      (
+        await readFile(
+          new URL('../lib/show-analytics.js', import.meta.url),
+          'utf8'
+        )
+      ).replace("'@/lib/shows'", JSON.stringify(showsModule))
+    ).toString('base64')}`
+  );
+  let saved,
+    visible = true;
+  const record = await handler('../pages/api/analytics/shows/[id].js', {
+    db: {
+      user: { findUnique: async () => ({ id: 'owner' }) },
+      link: { findFirst: async () => (visible ? { id: 'module' } : null) },
+      show: {
+        findUnique: async () => ({
+          ticketStatus: 'tickets',
+          ticketUrl: 'https://saved.test/',
+        }),
+      },
+      showClick: {
+        create: async ({ data }) => {
+          saved = data;
+        },
+      },
+    },
+    siteConfig: { rootHandle: 'band' },
+    requireSameOrigin,
+    apiError,
+    enforceRateLimit: () => true,
+    getRequestIp: () => '',
+    getShowLinkTarget,
+  });
+  const req = {
+    method: 'POST',
+    headers: {
+      origin: 'https://band.test',
+      host: 'band.test',
+      'content-type': 'application/json',
+    },
+    query: { id: '0123456789abcdef01234567' },
+    body: { action: 'ticket', url: 'https://forged.test/' },
+  };
+  let res = response();
+  await record(
+    { ...req, headers: { ...req.headers, origin: 'https://evil.test' } },
+    res
+  );
+  assert.equal(res.statusCode, 403);
+  assert.equal(saved, undefined);
+  res = response();
+  await record(req, res);
+  assert.equal(res.statusCode, 204);
+  assert.equal(saved.url, 'https://saved.test/');
+  visible = false;
+  res = response();
+  await record(req, res);
+  assert.equal(res.statusCode, 404);
+});
+
+test('show analytics requires authentication and filters drilldown by show and time', async () => {
+  let authenticated = false,
+    query;
+  const stats = await handler('../pages/api/analytics/shows/index.js', {
+    serverAuth: async () => {
+      if (!authenticated)
+        throw Object.assign(new Error('Sign in'), { status: 401 });
+    },
+    db: {
+      show: { findUnique: async () => ({ id: 'show' }) },
+      showClick: {
+        groupBy: async (args) => {
+          query = args;
+          return [
+            {
+              action: 'ticket',
+              label: 'Tickets',
+              url: 'https://tickets.test/',
+              _count: { _all: 4 },
+            },
+            {
+              action: 'details',
+              label: 'Show details',
+              url: '',
+              _count: { _all: 6 },
+            },
+          ];
+        },
+      },
+    },
+    getAnalyticsRange: () => ({ bucketSizeMs: 86400000, bucketCount: 7 }),
+    summarizeShowClicks: () => [],
+    apiError,
+  });
+  const req = {
+    method: 'GET',
+    query: { showId: '0123456789abcdef01234567', filter: 'last_7_days' },
+  };
+  let res = response();
+  await stats(req, res);
+  assert.equal(res.statusCode, 401);
+  assert.equal(query, undefined);
+  authenticated = true;
+  res = response();
+  await stats(req, res);
+  assert.equal(res.body.links[0].clicks, 4);
+  assert.equal(res.body.detailsViews, 6);
+  assert.equal(query.where.showId, req.query.showId);
+  assert.equal(
+    query.where.clickedAt.lte - query.where.clickedAt.gte,
+    7 * 86400000
+  );
+});

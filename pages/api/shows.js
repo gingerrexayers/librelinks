@@ -50,6 +50,7 @@ export default async function handler(req, res) {
     if (!(await db.show.findUnique({ where: { id } })))
       return res.status(404).json({ error: 'Show not found.' });
     if (req.method === 'DELETE') {
+      await db.showClick.deleteMany({ where: { showId: id } });
       await db.show.delete({ where: { id } });
       return res.status(204).end();
     }

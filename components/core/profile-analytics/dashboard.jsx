@@ -1,3 +1,4 @@
+import ShowStats from './show-stats';
 import Chart from './bar-chart';
 import Select from 'react-select';
 import LinkStats from './link-stats';
@@ -27,7 +28,10 @@ export function AnalyticsDashboard() {
     filter,
     currentUser?.handle
   );
-  const { data: deviceAnalytics } = useDeviceAnalytics(filter, currentUser?.handle);
+  const { data: deviceAnalytics } = useDeviceAnalytics(
+    filter,
+    currentUser?.handle
+  );
   const { data: referrerAnalytics } = useReferrerAnalytics(
     filter,
     currentUser?.handle
@@ -46,6 +50,7 @@ export function AnalyticsDashboard() {
       </div>
       <Chart analytics={visitAnalytics} />
       <LinkStats filter={filter} />
+      <ShowStats filter={filter} />
       <DeviceStats analytics={deviceAnalytics} />
       <LocationStats analytics={locationAnalytics} />
       <ReferrerStats analytics={referrerAnalytics} />

@@ -35,7 +35,7 @@ const PreviewBtn = () => {
         size={'90vh'}
         className="overflow-auto h-[100vh]"
       >
-        <PreviewMobile close={toggleDrawer} />
+        {isOpen && <PreviewMobile close={toggleDrawer} />}
       </Drawer>
     </>
   );

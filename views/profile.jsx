@@ -227,7 +227,7 @@ const ProfilePage = ({
   );
 
   useEffect(() => {
-    if (!pageBackground) {
+    if (isIframe || !pageBackground) {
       return;
     }
 
@@ -246,12 +246,12 @@ const ProfilePage = ({
       body.style.backgroundColor = previousBodyBackground;
       root.style.colorScheme = previousColorScheme;
     };
-  }, [pageBackground]);
+  }, [isIframe, pageBackground]);
 
   if (isUserLoading && !initialUser) {
     return (
       <>
-        <ProfileDocumentHead themePrimary={pageBackground} />
+        {!isIframe && <ProfileDocumentHead themePrimary={pageBackground} />}
         <div
           className="min-h-screen min-h-[100dvh] w-full"
           style={pageBackground ? { background: pageBackground } : undefined}
@@ -289,9 +289,13 @@ const ProfilePage = ({
 
   return (
     <>
-      <ProfileDocumentHead themePrimary={theme.primary} />
+      {!isIframe && <ProfileDocumentHead themePrimary={theme.primary} />}
       <section
-        style={{ background: theme.primary }}
+        style={{
+          background: theme.primary,
+          color: theme.accent,
+          colorScheme: getColorScheme(theme.primary),
+        }}
         className="flex min-h-screen min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip font-sans"
       >
         <div className="flex items-center w-full mt-4 flex-col mx-auto max-w-3xl justify-center px-5 sm:px-10 lg:px-8 lg:mt-16">
@@ -393,7 +397,11 @@ const ProfilePage = ({
             ?.filter((link) => !link.isSocial && !link.archived)
             .map(({ id, ...link }) =>
               link.blockType ? (
-                <ProfileBlock key={id} block={{ id, ...link }} />
+                <ProfileBlock
+                  key={id}
+                  block={{ id, ...link }}
+                  isPreview={isIframe}
+                />
               ) : (
                 <LinkCard
                   buttonStyle={buttonStyle}

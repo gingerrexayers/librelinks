@@ -53,7 +53,10 @@ const Layout = ({ children }) => {
 
   return (
     <>
-      <section className="fixed inset-0 overflow-hidden">
+      <section
+        className="fixed inset-0 overflow-hidden bg-[#F9FAFB] text-slate-900"
+        style={{ colorScheme: 'light' }}
+      >
         <Navbar showName={false} isHomePage={false} />
         <main className="bg-[#F9FAFB] flex flex-row h-[calc(100dvh-130px)] sm:h-[calc(100dvh-64px)] z-0 ">
           {children}

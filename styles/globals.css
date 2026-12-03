@@ -226,3 +226,17 @@ body {
     transform: translateX(-50%) translateY(0) scale(1);
   }
 }
+
+/* Safari date controls must shrink with the form grid, not their native width. */
+.show-date-input {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  inline-size: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.show-date-input::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}
