@@ -1,14 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
-import { authClient, signIn } from '@/lib/auth-client';
+import { useSearchParams } from 'next/navigation';
+import { signIn } from '@/lib/auth-client';
+import { requestAuth } from '@/lib/auth-request';
 import GoogleIcon from '@/components/utils/google-icon';
 
 export default function Form() {
-  const router = useRouter();
   const oauthError = useSearchParams()?.get('error');
-  const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [recovery, setRecovery] = useState(false);
@@ -23,21 +21,19 @@ export default function Form() {
           setIsLoading(true);
           setMessage('');
           try {
-            const result = recovery
-              ? await authClient.requestPasswordReset({
-                  email,
-                  redirectTo: '/reset-password',
-                })
-              : await signIn.email({ email, password });
-            if (result.error)
-              throw new Error(result.error.message || 'Unable to sign in.');
+            await requestAuth(
+              recovery ? 'request-password-reset' : 'sign-in/email',
+              recovery
+                ? { email, redirectTo: '/reset-password' }
+                : { email, password }
+            );
             if (recovery)
               setMessage(
                 'If this email has site access, a setup or recovery link will arrive shortly.'
               );
             else {
-              queryClient.clear();
-              router.push('/admin');
+              // Load a fresh document so protected routes see the new session cookie.
+              window.location.assign('/admin');
             }
           } catch (error) {
             setMessage(error.message || 'Unable to complete request.');
@@ -89,6 +85,7 @@ export default function Form() {
       </p>
       <button
         className="min-h-[44px] text-sm text-slate-600 underline"
+        disabled={isLoading}
         onClick={() => {
           setRecovery(!recovery);
           setMessage('');
