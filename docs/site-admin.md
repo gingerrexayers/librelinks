@@ -4,7 +4,7 @@
 
 1. Keep the existing MongoDB `DATABASE_URL`, Google credentials, and `BETTER_AUTH_SECRET`. Set `BETTER_AUTH_URL` to the site's canonical public origin. Existing owner access is identified by the account that owns the `nothinglessthanangels` profile; no email change is required.
 2. Run `npx prisma generate` and `npx prisma db push` against the intended database to sync the optional user/block fields and Show collection indexes. MongoDB uses `db push`, not Prisma migrations. Review the target database before running this command. The changes do not seed shows or create team accounts.
-3. Create a Resend account and verify `nothinglessthanangels.band` using the DNS records Resend supplies. Create an API key permitted to send mail. Add `RESEND_API_KEY` and `EMAIL_FROM="Nothing Less Than Angels <contact@nothinglessthanangels.band>"` to the deployment environment and redeploy. Use a sending subdomain instead if preferred, with a matching sender address. No mailing-list collection or campaigns are included yet.
+3. Create a Resend account and verify `updates.nothinglessthanangels.band` using the DNS records Resend supplies. Create an API key permitted to send mail. Add `RESEND_API_KEY` and `EMAIL_FROM="Nothing Less Than Angels <contact@updates.nothinglessthanangels.band>"` to the deployment environment and redeploy. Set `EMAIL_REPLY_TO=contact@nothinglessthanangels.band` to route replies to the band inbox (this is also the default when omitted). The From address must use the verified sending subdomain. No mailing-list collection or campaigns are included yet.
 
 ## Test passwords and invite Rowan
 
