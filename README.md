@@ -75,8 +75,8 @@ Checkout the `.env.example` file to learn how to get started.
 
 1. Download the repo `git clone https://github.com/urdadx/librelinks.git`
 2. Change the directory `cd librelinks`
-3. Install the dependency `npm install`
-4. Start a development server `npm run dev`
+3. Install the dependency `corepack yarn install --frozen-lockfile`
+4. Start a development server `corepack yarn dev`
 5. Open your browser and visit [http://localhost:3000](http://localhost:3000) to see Librelinks live
 
 ## Contributing 🤝

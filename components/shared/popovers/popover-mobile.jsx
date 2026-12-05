@@ -20,7 +20,11 @@ const PopoverMobile = ({
     <>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 backdrop-blur-sm" />
-        <Drawer.Content className="bg-white p-2 flex flex-col rounded-t-xl h-[33%] mt-24 fixed bottom-0 left-0 right-0">
+        <Drawer.Content
+          aria-describedby={undefined}
+          className="bg-white p-2 flex flex-col rounded-t-xl h-[33%] mt-24 fixed bottom-0 left-0 right-0"
+        >
+          <Drawer.Title className="sr-only">Link actions</Drawer.Title>
           <div className="mx-auto mt-6 w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-4" />
           <Dialog.Root>
             <Dialog.Trigger asChild>
