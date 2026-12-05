@@ -240,3 +240,21 @@ body {
   min-height: 1.5em;
   text-align: left;
 }
+
+.music-shell {
+  background: var(--music-bg);
+  color: var(--music-ink);
+}
+.release-platform {
+  background: var(--music-surface);
+  color: var(--music-ink);
+  border-color: var(--music-accent);
+}
+.release-platform:hover {
+  background: var(--music-ink);
+  color: var(--music-bg);
+}
+.music-shell a:focus-visible {
+  outline: 2px solid var(--music-accent);
+  outline-offset: 4px;
+}

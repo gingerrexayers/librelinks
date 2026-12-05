@@ -253,6 +253,7 @@ export default function Shows({ past = false, isPreview = false }) {
     );
   return (
     <section
+      id={past ? 'past-shows' : 'shows'}
       aria-label={past ? 'Past shows' : 'Upcoming shows'}
       className="my-5 w-full min-w-0 bg-black px-4 py-6 text-white sm:px-6"
       style={{ border: `1px solid ${TOUR_ACCENT}55` }}

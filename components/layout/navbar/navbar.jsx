@@ -4,6 +4,7 @@ import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Calendar,
+  Music,
   Users,
   Wand,
   Link2,
@@ -32,6 +33,11 @@ const items = [
     title: 'Shows',
     href: '/admin/shows',
     icon: Calendar,
+  },
+  {
+    title: 'Releases',
+    href: '/admin/releases',
+    icon: Music,
   },
   {
     title: 'Team',
@@ -74,7 +80,7 @@ const Navbar = ({ showName = false, isHomePage = true }) => {
         <div className="flex items-center justify-between h-16 px-4 sm:px-6 lg:px-8">
           <div className="flex gap-6 items-center">
             <Wand color="black" size={30} />
-            <div className="hidden sm:flex sm:items-center sm:space-x-6">
+            <div className="hidden xl:flex xl:items-center xl:space-x-3">
               {!showName ? (
                 visibleItems.map((item) => (
                   <nav key={item.title} className="rounded-xl">
@@ -122,7 +128,7 @@ const Navbar = ({ showName = false, isHomePage = true }) => {
           </div>
         </div>
         {!isPending && (isAuthenticated || !isHomePage) ? (
-          <div className="flex overflow-x-auto border border-t-gray-200 sm:hidden">
+          <div className="flex overflow-x-auto border border-t-gray-200 xl:hidden">
             <div className="flex items-center gap-1 p-1">
               {visibleItems.map((item) => (
                 <React.Fragment key={item.title}>
