@@ -1,10 +1,10 @@
 import useCurrentUser from '@/hooks/useCurrentUser';
 import { getCurrentBaseURL } from '@/utils/helpers';
 
-const Preview = () => {
+const Preview = ({ src, title = 'Website preview' }) => {
   const { data: currentUser } = useCurrentUser();
   const baseURL = getCurrentBaseURL();
-  const url = `${baseURL}/${currentUser?.handle}?isIframe=true`;
+  const url = src || `${baseURL}/${currentUser?.handle}?isIframe=true`;
 
   return (
     <>
@@ -14,7 +14,7 @@ const Preview = () => {
             <iframe
               seamless
               loading="lazy"
-              title="preview"
+              title={title}
               id="preview"
               className="h-full w-full"
               src={url}

@@ -18,7 +18,7 @@ const ADMIN_PATHS = [
   '/admin/team',
 ];
 
-const Layout = ({ children }) => {
+const Layout = ({ children, previewSrc, previewTitle }) => {
   const router = useRouter();
   const pathname = usePathname();
   const { data: currentUser, isLoading } = useCurrentUser();
@@ -63,11 +63,11 @@ const Layout = ({ children }) => {
           {children}
           {pathname !== '/admin/analytics' && (
             <div className="hidden lg:my-auto lg:block lg:basis-2/5 pl-4">
-              <Preview />
+              <Preview src={previewSrc} title={previewTitle} />
             </div>
           )}
 
-          <PreviewBtn />
+          <PreviewBtn src={previewSrc} title={previewTitle} />
         </main>
       </section>
     </>

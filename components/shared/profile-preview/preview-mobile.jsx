@@ -4,16 +4,24 @@ import ProfilePage from '@/views/profile';
 import { X } from 'lucide-react';
 
 // Use the live renderer so blocks, typography and mobile spacing match the site.
-export default function PreviewMobile({ close }) {
+export default function PreviewMobile({
+  close,
+  src,
+  title = 'Website preview',
+}) {
   const { data: currentUser } = useCurrentUser();
   return (
     <div className="h-full w-full overflow-y-auto overflow-x-clip">
-      {currentUser && (
-        <ProfilePage
-          handle={currentUser.handle}
-          isIframe
-          initialUser={currentUser}
-        />
+      {src ? (
+        <iframe src={src} title={title} className="h-full w-full border-0" />
+      ) : (
+        currentUser && (
+          <ProfilePage
+            handle={currentUser.handle}
+            isIframe
+            initialUser={currentUser}
+          />
+        )
       )}
       <button
         type="button"

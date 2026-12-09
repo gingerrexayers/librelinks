@@ -21,7 +21,7 @@ export default async function Page() {
   const card = (release, prominent = false) => (
     <Link
       href={`/listen/${release.slug}`}
-      className={`release-platform block min-w-0 rounded-md border-2 p-4 ${
+      className={`release-platform release-card block min-w-0 rounded-md border-2 p-4 ${
         prominent ? 'mx-auto mb-8 max-w-[440px]' : ''
       }`}
       key={release.id}

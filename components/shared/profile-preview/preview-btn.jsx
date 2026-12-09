@@ -3,7 +3,7 @@ import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import PreviewMobile from './preview-mobile';
 
-const PreviewBtn = () => {
+const PreviewBtn = ({ src, title }) => {
   const [isOpen, setIsOpen] = useState(false);
   const toggleDrawer = () => {
     setIsOpen((prevState) => !prevState);
@@ -35,7 +35,9 @@ const PreviewBtn = () => {
         size={'90vh'}
         className="overflow-auto h-[100vh]"
       >
-        {isOpen && <PreviewMobile close={toggleDrawer} />}
+        {isOpen && (
+          <PreviewMobile close={toggleDrawer} src={src} title={title} />
+        )}
       </Drawer>
     </>
   );

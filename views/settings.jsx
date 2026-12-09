@@ -28,6 +28,7 @@ const Settings = () => {
   const [bio, setBio] = useState('');
   const [image, setImage] = useState('');
   const [handle, setHandle] = useState('');
+  const [imageModalOpen, setImageModalOpen] = useState(false);
 
   const { isMobile } = useMediaQuery();
 
@@ -57,9 +58,13 @@ const Settings = () => {
     },
     {
       onError: (error) => {
-        toast.error(error?.response?.data?.error || 'An error occurred');
+        toast.error(
+          error?.response?.status === 413
+            ? 'Image too large. Pick it again to resize it before saving.'
+            : error?.response?.data?.error || 'Unable to save changes'
+        );
       },
-      onSuccess: () => {
+      onSuccess: (_data, { username, bio, image, handle }) => {
         queryClient.setQueryData(['current-user'], (previousUser) =>
           previousUser
             ? {
@@ -88,10 +93,19 @@ const Settings = () => {
     }
   );
 
-  const handleSubmit = async () => {
-    toast.loading('Applying changes');
-    await editMutation.mutateAsync({ bio, username, image, handle });
+  const saveProfile = async (changes) => {
+    const loadingToast = toast.loading('Applying changes');
+    try {
+      await editMutation.mutateAsync(changes);
+      return true;
+    } catch {
+      // The mutation displays the error; event handlers must not reject unhandled.
+      return false;
+    } finally {
+      toast.dismiss(loadingToast);
+    }
   };
+  const handleSubmit = () => saveProfile({ bio, username, image, handle });
 
   // delete profile picture
   const handleDeletePfp = async () => {
@@ -99,8 +113,7 @@ const Settings = () => {
       toast.error('There is nothing to delete');
       return;
     } else {
-      toast.loading('Applying changes');
-      await editMutation.mutateAsync({ bio, username, image: '', handle });
+      await saveProfile({ bio, username, image: '', handle });
     }
   };
 
@@ -154,7 +167,10 @@ const Settings = () => {
                 </div>
                 <div className="flex flex-col gap-2 pt-2">
                   <div className="relative overflow-hidden">
-                    <Dialog.Root>
+                    <Dialog.Root
+                      open={imageModalOpen}
+                      onOpenChange={setImageModalOpen}
+                    >
                       <Dialog.Trigger asChild>
                         <button className="relative w-full lg:w-[490px] h-[45px] border rounded-3xl border-[#000] outline-none text-white bg-slate-900 p-2 hover:bg-slate-700">
                           Pick an image
@@ -164,6 +180,7 @@ const Settings = () => {
                         value={image}
                         onChange={(image) => setImage(image)}
                         submit={handleSubmit}
+                        onUploaded={() => setImageModalOpen(false)}
                       />
                     </Dialog.Root>
                   </div>

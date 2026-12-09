@@ -1,6 +1,10 @@
 import { db } from '@/lib/db';
 import serverAuth from '@/lib/serverAuth';
 
+export const config = {
+  api: { bodyParser: { sizeLimit: '3mb' } },
+};
+
 const HANDLE_REGEX = /^[a-z0-9._-]+$/;
 
 function normalizeHandle(handle) {
@@ -119,9 +123,9 @@ export default async function handler(req, res) {
 
         return res.status(200).json(updatedUser);
       } catch (error) {
-        return new Response(`Could not update handle at this time. ${error}`, {
-          status: 500,
-        });
+        return res
+          .status(500)
+          .json({ error: 'Unable to save profile changes.' });
       }
     } else if (req.method === 'DELETE') {
       await deleteUserData(currentUser.id);

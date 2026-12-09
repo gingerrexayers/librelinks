@@ -6,10 +6,14 @@ import closeSVG from '@/public/close_button.svg';
 import { Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import toast from 'react-hot-toast';
+import { prepareProfileImage } from '@/lib/profile-image';
 
-const UploadModal = ({ onChange, value, submit }) => {
+const UploadModal = ({ onChange, value, submit, onUploaded }) => {
   const [base64, setBase64] = useState(value);
   const [disableUpload, setDisableUpload] = useState(true);
+  const [preparing, setPreparing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = useCallback(
     (base64) => {
@@ -19,39 +23,59 @@ const UploadModal = ({ onChange, value, submit }) => {
     [onChange]
   );
   const handleDrop = useCallback(
-    (files) => {
+    async (files) => {
       const file = files[0];
-      const maxSize = 5 * 1024 * 1024; // 5MB
-
-      if (file.size > maxSize) {
-        alert('Max file size exceeded. Please upload a file under 5MB.');
-        return;
+      if (!file) return;
+      setPreparing(true);
+      setError('');
+      try {
+        const data = await prepareProfileImage(file);
+        setBase64(data);
+        handleChange(data);
+      } catch (err) {
+        setError(err.message || 'Unable to prepare this image.');
+      } finally {
+        setPreparing(false);
       }
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setBase64(event.target.result);
-        handleChange(event.target.result);
-      };
-      reader.readAsDataURL(file);
     },
     [handleChange]
   );
 
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
+    disabled: preparing || saving,
     onDrop: handleDrop,
+    onDropRejected: () => setError('Choose one JPEG, PNG or WebP image.'),
     accept: {
       'image/jpeg': [],
       'image/png': [],
+      'image/webp': [],
     },
   });
 
-  const handleUploadPfp = () => {
+  const handleUploadPfp = async () => {
     if (!disableUpload) {
-      submit();
-      setBase64('');
-      setDisableUpload(true);
+      setSaving(true);
+      setError('');
+      try {
+        const saved = await submit();
+        if (saved === false) {
+          setError(
+            'The image was not saved. Your selection is still here; try again.'
+          );
+          return;
+        }
+        setDisableUpload(true);
+        onUploaded?.();
+      } catch (err) {
+        setError(
+          err.response?.status === 413
+            ? 'The image is too large to upload. Try a smaller version.'
+            : 'Unable to save this image. Try again.'
+        );
+      } finally {
+        setSaving(false);
+      }
     } else {
       toast.error('No file selected: Pick an image first');
       return;
@@ -121,17 +145,26 @@ const UploadModal = ({ onChange, value, submit }) => {
               </>
             )}
           </div>
-          <Dialog.Close asChild>
-            <button
-              onClick={handleUploadPfp}
-              className="inline-block w-full px-4 py-4 bg-slate-900 leading-none text-lg mt-2 text-white rounded-3xl hover:bg-slate-700"
-            >
-              Upload image{' '}
-              <span role="img" aria-label="rocket">
-                🚀
-              </span>
-            </button>
-          </Dialog.Close>
+          <p className="text-sm text-slate-600">
+            Images resize automatically for the web.
+          </p>
+          {preparing && <p role="status">Preparing image…</p>}
+          {error && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            disabled={disableUpload || preparing || saving}
+            onClick={handleUploadPfp}
+            className="inline-block w-full px-4 py-4 bg-slate-900 leading-none text-lg mt-2 text-white rounded-3xl hover:bg-slate-700"
+          >
+            {saving ? 'Saving image…' : 'Upload image'}{' '}
+            <span role="img" aria-label="rocket">
+              🚀
+            </span>
+          </button>
         </Dialog.Content>
       </Dialog.Portal>
     </>

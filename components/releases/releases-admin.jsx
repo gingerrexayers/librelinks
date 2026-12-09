@@ -63,6 +63,7 @@ export default function ReleasesAdmin() {
     isLoading,
     isError,
     refetch,
+    dataUpdatedAt,
   } = useQuery({
     queryKey: ['admin-releases'],
     queryFn: async () => (await axios.get('/api/releases')).data,
@@ -214,7 +215,20 @@ export default function ReleasesAdmin() {
     </label>
   );
   return (
-    <Layout>
+    <Layout
+      previewSrc={
+        draft?.id
+          ? `/admin/releases/preview/${draft.id}?v=${encodeURIComponent(
+              original?.updatedAt || ''
+            )}`
+          : `/music?v=${dataUpdatedAt}`
+      }
+      previewTitle={
+        draft?.id
+          ? `${draft.title} saved release preview`
+          : 'Music releases preview'
+      }
+    >
       <div className="w-full min-w-0 overflow-y-auto border-r px-4 pb-32 lg:basis-3/5">
         <div className="mx-auto my-8 max-w-[690px]">
           <div className="mb-4 flex items-center justify-between gap-3">

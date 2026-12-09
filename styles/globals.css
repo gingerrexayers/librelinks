@@ -254,6 +254,9 @@ body {
   background: var(--music-ink);
   color: var(--music-bg);
 }
+.release-card:hover {
+  background: var(--music-accent);
+}
 .music-shell a:focus-visible {
   outline: 2px solid var(--music-accent);
   outline-offset: 4px;
