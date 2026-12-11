@@ -39,7 +39,7 @@ export default async function Page() {
         loading={prominent ? 'eager' : 'lazy'}
         className="aspect-square w-full object-cover"
       />
-      <h2 className="mt-3 break-words text-xl font-bold">{release.title}</h2>
+      <h2 className="release-title mt-3 break-words text-xl">{release.title}</h2>
       <p className="font-mono text-sm">
         {release.type}
         {release.releaseDate && ` · ${release.releaseDate}`}{' '}

@@ -13,6 +13,19 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Baystar Script';
+  src: url('/fonts/BaystarScript-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.release-title {
+  font-family: 'Baystar Script', 'Coertschriftromaans', serif;
+  font-weight: 500;
+}
+
 body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }

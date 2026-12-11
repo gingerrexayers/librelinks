@@ -44,10 +44,7 @@ export default function ReleasePage({ release, preview = false }) {
               </>
             )}
           </p>
-          <h1
-            className="mt-1 break-words text-3xl font-bold"
-            style={{ fontFamily: 'Coertschriftromaans, serif' }}
-          >
+          <h1 className="release-title mt-1 break-words text-3xl">
             {release.title}
           </h1>
         </div>
