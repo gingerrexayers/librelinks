@@ -154,11 +154,7 @@ test('public listings hide a disabled module and do not embed uploaded flyers', 
   };
   let visible = false;
   const publicShows = await handler('../pages/api/shows.js', {
-    db: {
-      user: { findUnique: async () => ({ id: 'owner' }) },
-      link: { findFirst: async () => (visible ? { id: 'module' } : null) },
-      show: { findMany: async () => [show] },
-    },
+    db: {},
     serverAuth: async () => {
       throw new Error('Public GET should not require login');
     },
@@ -166,7 +162,10 @@ test('public listings hide a disabled module and do not embed uploaded flyers', 
     isPastShow,
     apiError,
     siteConfig: { rootHandle: 'band' },
-    listPublicShows: async () => [show],
+    listPublicShows: async (_db, handle) => {
+      assert.equal(handle, 'band');
+      return visible ? [show] : [];
+    },
   });
   let res = response();
   await publicShows({ method: 'GET', query: {} }, res);

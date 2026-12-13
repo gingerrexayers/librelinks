@@ -14,22 +14,11 @@ export default async function handler(req, res) {
     return res.status(405).end();
   try {
     if (req.method === 'GET') {
-      if (req.query.admin === 'true') await serverAuth(req);
-      else {
-        const profile = await db.user.findUnique({
-          where: { handle: siteConfig.rootHandle },
-          select: { id: true },
-        });
-        const block =
-          profile &&
-          (await db.link.findFirst({
-            where: { userId: profile.id, blockType: 'shows', archived: false },
-          }));
-        if (!block) return res.json([]);
-      }
-      if (req.query.admin === 'true')
+      if (req.query.admin === 'true') {
+        await serverAuth(req);
         return res.json(await db.show.findMany({ orderBy: { date: 'asc' } }));
-      const shows = await listPublicShows(db);
+      }
+      const shows = await listPublicShows(db, siteConfig.rootHandle);
       return res.json(
         shows.filter((show) => isPastShow(show) === (req.query.past === 'true'))
       );
