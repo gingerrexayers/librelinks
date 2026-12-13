@@ -3,6 +3,7 @@ import { loadPublishedRelease } from '@/lib/release-data';
 import { publicRelease, releaseMetadata } from '@/lib/releases';
 import { siteConfig } from '@/config/site';
 import ReleasePage from '@/components/releases/release-page';
+import { loadMusicProfile } from '@/lib/music-profile';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   const release = await loadPublishedRelease((await params).slug);
@@ -15,7 +16,10 @@ export async function generateMetadata({ params }) {
 }
 export default async function Page({ params, searchParams }) {
   const { slug } = await params;
-  const release = await loadPublishedRelease(slug);
+  const [release, profile] = await Promise.all([
+    loadPublishedRelease(slug),
+    loadMusicProfile(),
+  ]);
   if (!release) notFound();
   if (release.slug !== slug) {
     const incoming = await searchParams;
@@ -31,5 +35,5 @@ export default async function Page({ params, searchParams }) {
       `/listen/${release.slug}${campaign.size ? `?${campaign}` : ''}`
     );
   }
-  return <ReleasePage release={publicRelease(release)} />;
+  return <ReleasePage release={publicRelease(release)} profile={profile} />;
 }

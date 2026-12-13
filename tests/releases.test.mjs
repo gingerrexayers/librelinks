@@ -44,6 +44,7 @@ const {
   analyticsResult,
 } = await load('../lib/release-analytics.js');
 const { validateArtwork } = await load('../lib/release-artwork.js', { sharp });
+const { findPublicRelease } = await load('../lib/public-releases.js');
 const releaseId = '0123456789abcdef01234567';
 const sample = () => ({
   title: 'Workflow test',
@@ -191,6 +192,14 @@ test('editor workflow creates, previews, publishes, edits, unpublishes, duplicat
   let sequence = 0;
   const db = {
     release: {
+      aggregateRaw: async ({ pipeline }) => {
+        const where = pipeline[0].$match;
+        return [...records.values()].filter(
+          (row) =>
+            row.status === where.status &&
+            (where._id ? row.id === where._id.$oid : row.slug === where.slug)
+        );
+      },
       findMany: async () => [...records.values()],
       findUnique: async ({ where }) => records.get(where.id),
       findFirst: async ({ where }) =>
@@ -237,6 +246,7 @@ test('editor workflow creates, previews, publishes, edits, unpublishes, duplicat
   const { loadPublishedRelease } = await load('../lib/release-data.js', {
     db,
     cache: (fn) => fn,
+    findPublicRelease,
   });
   const call = async (method, body) => {
     const res = response();
@@ -276,6 +286,44 @@ test('editor workflow creates, previews, publishes, edits, unpublishes, duplicat
   assert.equal(res.statusCode, 204);
   res = await call('POST', { ...sample(), slug: 'workflow-test' });
   assert.equal(res.statusCode, 409);
+});
+test('release loading uses one query for current URLs and resolves historical URLs without exposing drafts', async () => {
+  const calls = [];
+  const published = {
+    id: releaseId,
+    slug: 'current-title',
+    status: 'published',
+  };
+  const { loadPublishedRelease } = await load('../lib/release-data.js', {
+    cache: (fn) => fn,
+    findPublicRelease: async (_db, where) => {
+      calls.push(where);
+      return where.slug === 'current-title' || where._id?.$oid === releaseId
+        ? published
+        : undefined;
+    },
+    db: {
+      releaseSlug: {
+        findUnique: async ({ where }) => {
+          calls.push(`reservation:${where.slug}`);
+          return where.slug === 'old-title' ? { releaseId } : null;
+        },
+      },
+    },
+  });
+  assert.equal(await loadPublishedRelease('current-title'), published);
+  assert.deepEqual(calls, [{ slug: 'current-title' }]);
+  calls.length = 0;
+  assert.equal(await loadPublishedRelease('old-title'), published);
+  assert.deepEqual(calls, [
+    { slug: 'old-title' },
+    'reservation:old-title',
+    { _id: { $oid: releaseId } },
+  ]);
+  assert.equal(await loadPublishedRelease('missing'), undefined);
+  calls.length = 0;
+  assert.equal(await loadPublishedRelease('../invalid'), null);
+  assert.deepEqual(calls, []);
 });
 test('all release admin methods reject unauthorized access before querying or mutating data', async () => {
   const { default: api } = await load('../pages/api/releases/index.js', {

@@ -1,11 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import Logotype from '@/components/utils/logotype';
-import { loadPublicProfile } from '@/lib/public-profile';
+import { loadMusicProfile } from '@/lib/music-profile';
 import { siteConfig } from '@/config/site';
 import { resolveThemePalette, themes } from '@/utils/themes';
-export default async function MusicShell({ children }) {
-  const profile = await loadPublicProfile(siteConfig.rootHandle);
+export default async function MusicShell({
+  children,
+  profile: suppliedProfile,
+}) {
+  const profile =
+    suppliedProfile === undefined ? await loadMusicProfile() : suppliedProfile;
   const palette =
     resolveThemePalette(profile?.themePalette)?.palette ||
     themes.find((theme) => theme.name === 'Coffee').palette;

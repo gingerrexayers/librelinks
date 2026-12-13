@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import MusicShell from './music-shell';
 import ReleaseLinks from './release-links';
-export default function ReleasePage({ release, preview = false }) {
+export default function ReleasePage({ release, preview = false, profile }) {
   return (
-    <MusicShell>
+    <MusicShell profile={profile}>
       <article className="mx-auto max-w-[440px] pb-4">
         {preview && (
           <p role="status" className="mb-4 border p-3 font-mono text-sm">
