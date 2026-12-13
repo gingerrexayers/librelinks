@@ -26,7 +26,7 @@ export default async function MusicShell({ children }) {
           className="relative block"
         >
           <Logotype className="h-auto w-full" />
-          <span className="absolute bottom-[12%] left-1/2 w-[72%] -translate-x-1/2 truncate text-center font-mono text-[clamp(8px,2.6vw,12px)] uppercase tracking-wider">
+          <span className="band-subhead absolute bottom-[12%] left-1/2 w-[72%] -translate-x-1/2 truncate text-center text-[clamp(12px,3.6vw,18px)] leading-tight">
             {profile?.bio || siteConfig.description}
           </span>
         </Link>

@@ -21,7 +21,8 @@
   font-display: swap;
 }
 
-.release-title {
+.release-title,
+.band-subhead {
   font-family: 'Baystar Script', 'Coertschriftromaans', serif;
   font-weight: 500;
 }

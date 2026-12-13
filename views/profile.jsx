@@ -318,7 +318,7 @@ const ProfilePage = ({
               <p
                 ref={bioRef}
                 style={{ color: theme.accent }}
-                className="absolute bottom-[12%] left-1/2 w-[72%] -translate-x-1/2 truncate text-center font-mono text-[clamp(9px,3vw,12px)] uppercase leading-tight tracking-wider"
+                className="band-subhead absolute bottom-[12%] left-1/2 w-[72%] -translate-x-1/2 truncate text-center text-[clamp(12px,3.6vw,18px)] leading-tight"
               >
                 {displayUser?.bio}
               </p>
