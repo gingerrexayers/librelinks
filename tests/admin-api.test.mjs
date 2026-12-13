@@ -150,7 +150,7 @@ test('public listings hide a disabled module and do not embed uploaded flyers', 
     date: '2099-12-18',
     timezone: 'America/Los_Angeles',
     updatedAt: new Date('2026-12-01T00:00:00Z'),
-    flyerUrl: 'data:image/jpeg;base64,YWJj',
+    flyerUrl: '/api/shows/0123456789abcdef01234567/flyer?v=1',
   };
   let visible = false;
   const publicShows = await handler('../pages/api/shows.js', {
@@ -166,6 +166,7 @@ test('public listings hide a disabled module and do not embed uploaded flyers', 
     isPastShow,
     apiError,
     siteConfig: { rootHandle: 'band' },
+    listPublicShows: async () => [show],
   });
   let res = response();
   await publicShows({ method: 'GET', query: {} }, res);

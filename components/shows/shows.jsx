@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { trackShowAction } from '@/lib/track-show-action';
+import { loadShows } from '@/lib/load-shows';
 import { isPastShow, safeUrl, TOUR_ACCENT } from '@/lib/shows';
 
 function External({ href, children, contact = false, ...props }) {
@@ -239,11 +240,9 @@ export default function Shows({ past = false, isPreview = false }) {
     refetch,
   } = useQuery({
     queryKey: ['shows', past],
-    queryFn: async () => {
-      const response = await fetch(`/api/shows?past=${past}`);
-      if (!response.ok) throw new Error('Unable to load shows');
-      return response.json();
-    },
+    queryFn: ({ signal }) => loadShows(past, { signal }),
+    retry: false,
+    networkMode: 'always',
     refetchInterval: 60000,
   });
   const shows = data
@@ -268,7 +267,7 @@ export default function Shows({ past = false, isPreview = false }) {
       </div>
       {isLoading ? (
         <p className="py-4 text-sm text-white/60">Loading dates…</p>
-      ) : isError ? (
+      ) : isError && !data.length ? (
         <button
           className="min-h-[44px] text-sm underline"
           onClick={() => refetch()}
@@ -288,6 +287,14 @@ export default function Shows({ past = false, isPreview = false }) {
         <p className="border-t border-white/25 py-6 text-sm text-white/65">
           {past ? 'No past shows yet.' : 'More shows soon. See you out there.'}
         </p>
+      )}
+      {isError && data.length > 0 && (
+        <button
+          className="min-h-[44px] text-xs underline"
+          onClick={() => refetch()}
+        >
+          Couldn’t refresh dates. Try again.
+        </button>
       )}
       <Link
         href={past ? '/' : '/shows/past'}

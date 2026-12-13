@@ -1,3 +1,4 @@
+import { listPublicShows } from '@/lib/public-shows';
 import { db } from '@/lib/db';
 import serverAuth from '@/lib/serverAuth';
 import { validateShow, isPastShow } from '@/lib/shows';
@@ -26,17 +27,11 @@ export default async function handler(req, res) {
           }));
         if (!block) return res.json([]);
       }
-      const shows = await db.show.findMany({ orderBy: { date: 'asc' } });
-      if (req.query.admin === 'true') return res.json(shows);
+      if (req.query.admin === 'true')
+        return res.json(await db.show.findMany({ orderBy: { date: 'asc' } }));
+      const shows = await listPublicShows(db);
       return res.json(
-        shows
-          .filter((show) => isPastShow(show) === (req.query.past === 'true'))
-          .map((show) => ({
-            ...show,
-            flyerUrl: show.flyerUrl?.startsWith('data:')
-              ? `/api/shows/${show.id}/flyer?v=${show.updatedAt.getTime()}`
-              : show.flyerUrl,
-          }))
+        shows.filter((show) => isPastShow(show) === (req.query.past === 'true'))
       );
     }
     await serverAuth(req);
