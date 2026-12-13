@@ -27,6 +27,12 @@
   font-weight: 500;
 }
 
+.band-subhead {
+  /* Leave room for script flourishes inside the truncated text box. */
+  padding-block: 0.4em;
+  margin-bottom: -0.4em;
+}
+
 body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
