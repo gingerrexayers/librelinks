@@ -1,7 +1,7 @@
 import serverAuth from '@/lib/serverAuth';
 import {
   buildVisitSeries,
-  getAnalyticsRange,
+  analyticsStart,
   listPageVisits,
 } from '@/lib/analytics';
 import { db } from '@/lib/db';
@@ -30,11 +30,8 @@ export default async function handler(req, res) {
 
     if (user.id !== currentUser.id) return res.status(403).end();
 
-    const range = getAnalyticsRange(filter);
-    const startDate = new Date(
-      Date.now() - range.bucketSizeMs * (range.bucketCount - 1)
-    );
-
+    const now = Date.now();
+    const startDate = analyticsStart(filter, now);
     const visits = await listPageVisits(db, {
       userId: user.id,
       startDate,
@@ -46,7 +43,7 @@ export default async function handler(req, res) {
       },
     });
 
-    return res.status(200).json(buildVisitSeries(visits, filter));
+    return res.status(200).json(buildVisitSeries(visits, filter, now));
   } catch {
     return res.status(500).end();
   }

@@ -1,5 +1,5 @@
 import serverAuth from '@/lib/serverAuth';
-import { countByKey, getAnalyticsRange, listPageVisits } from '@/lib/analytics';
+import { analyticsStart, summarizeLocations } from '@/lib/analytics';
 import { db } from '@/lib/db';
 
 export default async function handler(req, res) {
@@ -21,25 +21,18 @@ export default async function handler(req, res) {
     });
 
     if (!user) {
-      return res.status(200).json([]);
+      return res.status(200).json(summarizeLocations([]));
     }
 
     if (user.id !== currentUser.id) return res.status(403).end();
 
-    const range = getAnalyticsRange(filter);
-    const startDate = new Date(
-      Date.now() - range.bucketSizeMs * (range.bucketCount - 1)
-    );
-
-    const visits = await listPageVisits(db, {
-      userId: user.id,
-      startDate,
-      select: {
-        location: true,
-      },
+    const startDate = analyticsStart(filter);
+    const groups = await db.pageVisit.groupBy({
+      by: ['location', 'city'],
+      where: { userId: user.id, viewedAt: { gte: startDate } },
+      _count: { _all: true },
     });
-
-    return res.status(200).json(countByKey(visits, 'location'));
+    return res.status(200).json(summarizeLocations(groups));
   } catch {
     return res.status(500).end();
   }

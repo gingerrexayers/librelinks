@@ -1,9 +1,5 @@
 import serverAuth from '@/lib/serverAuth';
-import {
-  buildTopLinks,
-  getAnalyticsRange,
-  listLinkClicks,
-} from '@/lib/analytics';
+import { buildTopLinks, analyticsStart, listLinkClicks } from '@/lib/analytics';
 import { db } from '@/lib/db';
 
 export default async function handler(req, res) {
@@ -21,11 +17,7 @@ export default async function handler(req, res) {
 
     if (userId !== currentUser.id) return res.status(403).end();
 
-    const range = getAnalyticsRange(filter);
-    const startDate = new Date(
-      Date.now() - range.bucketSizeMs * (range.bucketCount - 1)
-    );
-
+    const startDate = analyticsStart(filter);
     const links = await db.link.findMany({
       where: {
         userId,

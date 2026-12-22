@@ -1,5 +1,5 @@
 import serverAuth from '@/lib/serverAuth';
-import { countByKey, getAnalyticsRange, listPageVisits } from '@/lib/analytics';
+import { countByKey, analyticsStart, listPageVisits } from '@/lib/analytics';
 import { db } from '@/lib/db';
 
 export default async function handler(req, res) {
@@ -26,11 +26,7 @@ export default async function handler(req, res) {
 
     if (user.id !== currentUser.id) return res.status(403).end();
 
-    const range = getAnalyticsRange(filter);
-    const startDate = new Date(
-      Date.now() - range.bucketSizeMs * (range.bucketCount - 1)
-    );
-
+    const startDate = analyticsStart(filter);
     const visits = await listPageVisits(db, {
       userId: user.id,
       startDate,

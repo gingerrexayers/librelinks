@@ -21,13 +21,14 @@ export function AnalyticsDashboard() {
   ];
 
   const { data: currentUser } = useCurrentUser();
-  const [filter, setFilter] = useState('last_hour');
+  const [period, setPeriod] = useState(() =>
+    options.find(({ value }) => value === 'last_30_days')
+  );
+  const filter = period.value;
 
   const { data: visitAnalytics } = useAnalytics(filter, currentUser?.handle);
-  const { data: locationAnalytics } = useLocationAnalytics(
-    filter,
-    currentUser?.handle
-  );
+  const { data: locationAnalytics, isError: locationError } =
+    useLocationAnalytics(filter, currentUser?.handle);
   const { data: deviceAnalytics } = useDeviceAnalytics(
     filter,
     currentUser?.handle
@@ -42,17 +43,21 @@ export function AnalyticsDashboard() {
       <div className="flex w-full items-center justify-between">
         <h3 className="text-xl font-semibold">Analytics</h3>
         <Select
-          onChange={(option) => setFilter(option.value)}
+          onChange={setPeriod}
           className="w-[170px]"
-          defaultValue={options[0]}
+          value={period}
           options={options}
         />
       </div>
       <Chart analytics={visitAnalytics} />
+      <LocationStats
+        key={filter}
+        analytics={locationAnalytics}
+        isError={locationError}
+      />
       <LinkStats filter={filter} />
-      <ShowStats filter={filter} />
+      <ShowStats key={filter} filter={filter} periodLabel={period.label} />
       <DeviceStats analytics={deviceAnalytics} />
-      <LocationStats analytics={locationAnalytics} />
       <ReferrerStats analytics={referrerAnalytics} />
     </>
   );

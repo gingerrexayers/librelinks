@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   try {
     await serverAuth(req);
     const range = getAnalyticsRange(
-      typeof req.query.filter === 'string' ? req.query.filter : 'last_7_days'
+      typeof req.query.filter === 'string' ? req.query.filter : 'last_30_days'
     );
     const end = new Date();
     const start = new Date(

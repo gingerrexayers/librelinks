@@ -110,9 +110,8 @@ export default async function handler(req, res) {
         return res.status(429).json({ error: 'Too many requests.' });
       }
 
-      const browserLocation = req.body?.browserLocation || {};
       const device = getTrackedDevice(req, req.body?.browserDevice);
-      const { location, city } = getTrackedLocation(req, browserLocation);
+      const { location, city } = getTrackedLocation(req);
       const referrer = getTrackedReferrer(
         req,
         req.body?.browserReferrer,

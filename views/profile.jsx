@@ -18,11 +18,6 @@ import useMediaQuery from '@/hooks/use-media-query';
 import ProfileBlock from '@/components/blocks/profile-block';
 import { resolveThemePalette } from '@/utils/themes';
 
-const LOCAL_LOCATION_FALLBACK = {
-  countryCode: 'GH',
-  city: 'Accra',
-};
-
 function isHexColor(value) {
   return (
     typeof value === 'string' &&
@@ -451,9 +446,6 @@ const ProfilePage = ({
 };
 
 function getBrowserTrackingPayload() {
-  const hostname = window.location.hostname;
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const cityFromTimezone = timezone?.split('/').pop()?.replace(/_/g, ' ');
   const isTouchDevice = navigator.maxTouchPoints > 0;
   const userAgent = navigator.userAgent.toLowerCase();
 
@@ -464,21 +456,8 @@ function getBrowserTrackingPayload() {
     browserDevice = 'mobile';
   }
 
-  const browserLocation = {
-    hostname,
-    city: cityFromTimezone || LOCAL_LOCATION_FALLBACK.city,
-    countryCode:
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname === '::1' ||
-      hostname.endsWith('.local')
-        ? LOCAL_LOCATION_FALLBACK.countryCode
-        : undefined,
-  };
-
   return {
     browserDevice,
-    browserLocation,
     browserReferrer: document.referrer,
     campaignSource: new URLSearchParams(window.location.search).get(
       'utm_source'

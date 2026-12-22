@@ -5,14 +5,15 @@ const url = (code) =>
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
 const source = async (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const showsUrl = url(await source('../lib/shows.js'));
-const { getShowLinkTarget, summarizeShowClicks } = await import(
-  url(
-    (await source('../lib/show-analytics.js')).replace(
-      "'@/lib/shows'",
-      JSON.stringify(showsUrl)
+const { getShowLinkTarget, summarizeShowClicks, summarizeShowCities } =
+  await import(
+    url(
+      (await source('../lib/show-analytics.js')).replace(
+        "'@/lib/shows'",
+        JSON.stringify(showsUrl)
+      )
     )
-  )
-);
+  );
 const { trackShowAction } = await import(
   url(await source('../lib/track-show-action.js'))
 );
@@ -113,4 +114,18 @@ test('tracking skips previews and uses keepalive fallback when beacon declines',
       Object.defineProperty(globalThis, 'navigator', oldNavigator);
     else delete globalThis.navigator;
   }
+});
+
+test('show cities combine multiple dates and keep details separate', () => {
+  assert.deepEqual(
+    summarizeShowCities([
+      { city: 'Olympia, WA', totalClicks: 0, detailsViews: 2 },
+      { city: 'Seattle, WA', totalClicks: 2, detailsViews: 1 },
+      { city: 'seattle, wa ', totalClicks: 3, detailsViews: 2 },
+    ]),
+    [
+      { city: 'Seattle, WA', totalClicks: 5, detailsViews: 3 },
+      { city: 'Olympia, WA', totalClicks: 0, detailsViews: 2 },
+    ]
+  );
 });
